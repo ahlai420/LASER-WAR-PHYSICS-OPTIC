@@ -1,0 +1,295 @@
+@import 'tailwindcss';
+
+/* Fonts are bundled from node_modules, not fetched from a CDN, so the game
+   works with no internet connection in a classroom. */
+@import '@fontsource/saira-condensed/400.css';
+@import '@fontsource/saira-condensed/600.css';
+@import '@fontsource/saira-condensed/700.css';
+@import '@fontsource-variable/ibm-plex-sans/index.css';
+@import '@fontsource/ibm-plex-mono/400.css';
+@import '@fontsource/ibm-plex-mono/500.css';
+
+/*
+ * LASER WAR — design tokens
+ *
+ * Direction: instrumented optical bench. Everything structural is anodised
+ * metal and engraved marking; saturation is reserved for light itself, so the
+ * beam is always the brightest thing on the screen.
+ */
+@theme {
+  /*
+   * V3 military palette, restored for the competition build. Faction identity
+   * is emerald vs red, the chrome is olive and khaki, and neutral hardware is
+   * plain steel so it belongs to nobody.
+   */
+  --color-bench:    #1E1E1E;  /* board surface */
+  --color-bench-2:  #020617;  /* page ground, slate-950 */
+  --color-rail:     #424242;  /* housings, panel edges */
+  --color-rail-2:   #616161;  /* raised bevels, hover */
+  --color-engrave:  #6E7376;  /* steel: calibration marks, inactive labels */
+  --color-etch:     #A3A3A3;  /* readable secondary text */
+  --color-brass:    #4B5320;  /* olive: selection, headings, chrome */
+  --color-brass-2:  #C2B280;  /* khaki: highlight, primary type */
+  --color-hene:     #E25822;  /* flame: alerts, fire control */
+  --color-refract:  #7DD3FC;  /* refracted light only */
+  --color-glass:    #A3A3A3;  /* prism body: neutral steel */
+  --color-warn:     #EAB308;  /* caution readouts */
+
+  /* Faction identity */
+  --color-ally:     #10B981;  /* player: generator, beam, accents */
+  --color-ally-hot: #A7F3D0;  /* player beam core */
+  --color-foe:      #EF4444;  /* enemy: generator, beam, accents */
+  --color-foe-hot:  #FECACA;  /* enemy beam core */
+
+  --font-display: 'Saira Condensed', 'Oswald', 'Arial Narrow', sans-serif;
+  --font-body:    'IBM Plex Sans Variable', 'IBM Plex Sans', system-ui, sans-serif;
+  --font-data:    'IBM Plex Mono', ui-monospace, 'Courier New', monospace;
+}
+
+html, body, #root { height: 100%; }
+
+body {
+  margin: 0;
+  overflow: hidden;
+  background: var(--color-bench-2);
+  color: var(--color-etch);
+  font-family: var(--font-body);
+  -webkit-font-smoothing: antialiased;
+}
+
+/* --- type roles ----------------------------------------------------------- */
+
+/* Engraved panel label: the small caption stamped onto lab equipment. */
+.label-engraved {
+  font-family: var(--font-display);
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.22em;
+  font-size: 0.625rem;
+  color: var(--color-engrave);
+}
+
+.display-xl {
+  font-family: var(--font-display);
+  font-weight: 700;
+  letter-spacing: 0.02em;
+  line-height: 0.92;
+  text-transform: uppercase;
+}
+
+/* Instrument readout. Tabular figures so digits never shift as values change. */
+.readout {
+  font-family: var(--font-data);
+  font-variant-numeric: tabular-nums;
+  font-feature-settings: 'tnum' 1;
+  letter-spacing: 0.02em;
+}
+
+/* --- bench surfaces ------------------------------------------------------- */
+
+/* Anodised aluminium optical breadboard: brushed grain plus mounting holes. */
+/*
+ * The bench used to be the same near-black as the page behind it, so the
+ * playing area had no edge and simply dissolved into the background. It is now
+ * a lighter machined slab with a bright bevel and a cast shadow, so the board
+ * reads as a physical object sitting on the desk.
+ */
+.bench-surface {
+  background-color: #1E1E1E;
+  background-image:
+    repeating-linear-gradient(90deg, rgba(255,255,255,0.02) 0 1px, transparent 1px 3px),
+    radial-gradient(circle at 30% 18%, rgba(255,255,255,0.05), transparent 62%);
+  border: 4px solid #424242;
+  box-shadow:
+    0 0 0 1px rgba(0,0,0,0.9),
+    0 18px 48px rgba(0,0,0,0.85),
+    inset 0 1px 0 rgba(255,255,255,0.12);
+}
+
+.bench-panel {
+  /* V3 chrome: flat charcoal with an olive edge, not a grey gradient. */
+  background: #1a1a1a;
+  border: 1px solid #2A2A2A;
+  box-shadow:
+    inset 0 1px 0 rgba(255,255,255,0.07),
+    inset 0 -1px 0 rgba(0,0,0,0.5);
+}
+
+/* Machined bevel used on buttons and mounts. */
+.machined {
+  border: 1px solid var(--color-rail-2);
+  box-shadow:
+    inset 0 1px 0 rgba(255,255,255,0.09),
+    inset 0 -2px 3px rgba(0,0,0,0.45),
+    0 1px 2px rgba(0,0,0,0.6);
+}
+
+.knurled {
+  background-image: repeating-linear-gradient(
+    90deg,
+    rgba(255,255,255,0.10) 0 1px,
+    transparent 1px 3px
+  );
+}
+
+/* --- focus and motion ----------------------------------------------------- */
+
+:where(button, [role='gridcell'], input, select, a):focus-visible {
+  outline: 2px solid var(--color-brass-2);
+  outline-offset: 2px;
+}
+
+@keyframes beam-arm {
+  from { opacity: 0.25; }
+  to   { opacity: 1; }
+}
+/*
+ * Generator heartbeat. Its own keyframe rather than sharing core-breathe,
+ * which the health gauges also use.
+ *
+ * Wants a long, obvious swing from nearly dark to lit -- the previous version
+ * moved through too narrow a band to read as a pulse, and sat too hot at the
+ * top of it.
+ */
+@keyframes core-pulse {
+  0%, 100% { opacity: 0.10; }
+  50%      { opacity: 1; }
+}
+
+@keyframes core-breathe {
+  0%, 100% { opacity: 0.55; }
+  50%      { opacity: 1; }
+}
+@keyframes needle-settle {
+  from { transform: rotate(-6deg); }
+  to   { transform: rotate(0deg); }
+}
+@keyframes dust-drift {
+  0%   { transform: translateY(0) translateX(0); opacity: 0; }
+  15%  { opacity: 0.5; }
+  100% { transform: translateY(-120px) translateX(18px); opacity: 0; }
+}
+@keyframes stamp-in {
+  0%   { transform: scale(1.35) rotate(-3deg); opacity: 0; }
+  60%  { transform: scale(0.97) rotate(-1deg); opacity: 1; }
+  100% { transform: scale(1) rotate(-1.5deg); opacity: 1; }
+}
+@keyframes sweep {
+  from { transform: translateY(-100%); }
+  to   { transform: translateY(100%); }
+}
+
+.mote {
+  position: absolute;
+  border-radius: 50%;
+  background: var(--color-engrave);
+  animation: dust-drift 14s linear infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+  .mote { display: none; }
+}
+
+/* A cube tumbling on two axes: a full turn on each, continuously. */
+@keyframes dice-spin {
+  0%   { transform: rotateX(0deg)   rotateY(0deg)   rotateZ(0deg); }
+  100% { transform: rotateX(360deg) rotateY(720deg) rotateZ(180deg); }
+}
+
+/* The combo stamp lands on the result screen rather than fading in. */
+@keyframes combo-stamp-in {
+  0%   { transform: scale(2.4) rotate(-9deg); opacity: 0; }
+  55%  { transform: scale(0.94) rotate(2deg); opacity: 1; }
+  75%  { transform: scale(1.05) rotate(-1deg); }
+  100% { transform: scale(1) rotate(0deg); opacity: 1; }
+}
+.combo-stamp { animation: combo-stamp-in 620ms cubic-bezier(.2,.9,.3,1.2) both; }
+
+/* ---- Phosphor instrument readout (event log) ---------------------------- */
+
+.crt-bezel {
+  background: #0a0a0a;
+  border: 1px solid #4B5320;
+  border-radius: 4px;
+  padding: 2px;
+  box-shadow:
+    inset 0 1px 0 rgba(255,255,255,0.10),
+    0 3px 10px rgba(0,0,0,0.7);
+}
+
+.crt-screen {
+  position: relative;
+  overflow: hidden;
+  border-radius: 3px;
+  /* V3 terminal: flat near-black with an olive wash, no CRT curvature. */
+  background: #050a05;
+  box-shadow:
+    inset 0 0 18px rgba(0,0,0,0.9),
+    inset 0 0 30px rgba(75,83,32,0.20);
+}
+
+.crt-text {
+  font-family: var(--font-mono, ui-monospace, monospace);
+  font-size: 10.5px;
+  letter-spacing: 0.02em;
+  text-shadow: 0 0 5px currentColor;
+}
+
+/* fine horizontal raster */
+.crt-scanlines {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background: repeating-linear-gradient(
+    to bottom,
+    rgba(0,0,0,0.30) 0 1px,
+    transparent 1px 3px
+  );
+  mix-blend-mode: multiply;
+}
+
+/* glass dome: brighter in the middle, vignetted at the edge */
+.crt-glass {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background:
+    radial-gradient(ellipse at 50% 40%, rgba(255,255,255,0.055), transparent 62%),
+    radial-gradient(ellipse at 50% 50%, transparent 55%, rgba(0,0,0,0.55) 100%);
+}
+
+/* a slow bar of light travelling down the phosphor */
+.crt-sweep {
+  position: absolute;
+  left: 0; right: 0;
+  height: 42%;
+  pointer-events: none;
+  background: linear-gradient(180deg, transparent, rgba(194,178,128,0.06), transparent);
+  animation: crt-sweep 4.2s linear infinite;
+}
+@keyframes crt-sweep {
+  0%   { transform: translateY(-110%); }
+  100% { transform: translateY(260%); }
+}
+
+/* indicator lamp */
+.crt-lamp {
+  width: 6px; height: 6px;
+  border-radius: 50%;
+  background: #10B981;
+  box-shadow: 0 0 6px #10B981, 0 0 12px rgba(16,185,129,0.6);
+  animation: crt-lamp 1.9s ease-in-out infinite;
+}
+@keyframes crt-lamp {
+  0%, 100% { opacity: 0.35; }
+  50%      { opacity: 1; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .crt-sweep, .crt-lamp { animation: none; }
+}

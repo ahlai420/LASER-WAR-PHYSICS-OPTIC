@@ -1,0 +1,36 @@
+{
+  "name": "laser-war",
+  "private": true,
+  "version": "0.0.0",
+  "type": "module",
+  "scripts": {
+    "dev": "vite",
+    "build": "vite build",
+    "preview": "vite preview",
+    "typecheck": "tsc --noEmit",
+    "test": "esbuild scripts/selftest.ts --bundle --platform=node --format=cjs --outfile=.selftest.cjs --log-level=error && node .selftest.cjs",
+    "test:ui": "esbuild scripts/smoke.tsx --bundle --platform=node --format=cjs --outfile=.smoke.cjs --loader:.tsx=tsx --jsx=automatic --external:jsdom --log-level=error && node .smoke.cjs",
+    "balance": "esbuild scripts/balance.ts --bundle --platform=node --format=cjs --outfile=.balance.cjs --log-level=error && node .balance.cjs",
+    "test:optics": "esbuild scripts/optics-test.ts --bundle --platform=node --format=cjs --outfile=.optics.cjs --log-level=error && node .optics.cjs",
+    "test:layout": "esbuild scripts/layout-test.tsx --bundle --platform=node --format=cjs --outfile=.layout.cjs --loader:.tsx=tsx --jsx=automatic --external:jsdom --log-level=error && node .layout.cjs"
+  },
+  "dependencies": {
+    "@fontsource-variable/ibm-plex-sans": "^5.3.0",
+    "@fontsource/ibm-plex-mono": "^5.3.0",
+    "@fontsource/saira-condensed": "^5.3.0",
+    "@google/genai": "^1.30.0",
+    "lucide-react": "^0.554.0",
+    "react": "^19.2.0",
+    "react-dom": "^19.2.0"
+  },
+  "devDependencies": {
+    "@tailwindcss/vite": "^4.3.3",
+    "@types/node": "^22.14.0",
+    "@vitejs/plugin-react": "^5.0.0",
+    "esbuild": "^0.25.0",
+    "jsdom": "^30.0.1",
+    "tailwindcss": "^4.3.3",
+    "typescript": "~5.8.2",
+    "vite": "^6.2.0"
+  }
+}
